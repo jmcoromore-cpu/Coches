@@ -203,7 +203,7 @@ function pintarLogin(paso = 'email', email = '') {
       const m = String(e.message || e);
       err.textContent = /rate|seconds|limit/i.test(m)
         ? 'Has pedido demasiados correos seguidos. Espera un rato y vuelve a intentarlo.'
-        : /expired|invalid/i.test(m) ? 'El código no es correcto o ha caducado. Pide uno nuevo.' : `No se ha podido: ${m}`;
+        : paso === 'codigo' && /expired|invalid/i.test(m) ? 'El código no es correcto o ha caducado. Pide uno nuevo.' : `No se ha podido: ${m}`;
     } finally {
       btn.disabled = false;
     }
