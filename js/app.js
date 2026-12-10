@@ -516,6 +516,7 @@ function actualizarCalc() {
     let nota = '';
     if (!otros.length) nota = 'Primer repostaje: a partir del siguiente se calculará el consumo.';
     else if (!d.deposito_lleno) nota = 'Repostaje parcial: el consumo se calculará en el próximo depósito lleno, sumando estos litros.';
+    else if (p.sin_apuntar) nota = 'Consumo demasiado bajo para estos km: ¿falta apuntar algún repostaje anterior? Revisa los km.';
     else if (p.consumo == null) nota = 'Aún no hay un depósito lleno anterior para calcular el consumo.';
     else if (p.alerta) nota = `Ojo: ${Math.round(p.desvio * 100)} % por encima de la media de los últimos repostajes.`;
     caja.innerHTML = `
@@ -646,11 +647,12 @@ function vistaHistorial(cont, v) {
 function filaHTML(e) {
   const cons = e.consumo != null
     ? `<strong>${C.fmtNum(e.consumo)}</strong><span>L/100 km</span>`
-    : `<strong>—</strong><span>${e.deposito_lleno === false ? 'parcial' : e.km_recorridos == null ? 'inicio' : 'sin cálculo'}</span>`;
+    : `<strong>—</strong><span>${e.sin_apuntar ? '¿falta uno?' : e.deposito_lleno === false ? 'parcial' : e.km_recorridos == null ? 'inicio' : 'sin cálculo'}</span>`;
   return `<details class="${e.alerta ? 'alerta' : ''}" data-id="${e.id}">
     <summary>
       <div><p class="fila-tit">${C.fmtFecha(e.fecha)} · ${C.fmtEur(e.total)}</p>
         <p class="fila-sub">${C.fmtNum(e.litros, 2)} L · ${C.fmtNum(e.precio_litro, 3)} €/L · ${e.km_recorridos != null ? `${C.fmtEntero(e.km_recorridos)} km` : 'primer registro'} · ${esc(nombreDe(e.registrado_por))}</p>
+        ${e.sin_apuntar ? '<p class="fila-sub" style="margin-top:6px">Consumo demasiado bajo: parece que falta apuntar un repostaje en este tramo. No cuenta para la media.</p>' : ''}
         ${e.alerta ? `<p class="fila-alerta">Consumo ${Math.round(e.desvio * 100)} % sobre la media (${C.fmtNum(e.media_ref)})</p>` : ''}</div>
       <div class="fila-cons ${e.alerta ? 'mal' : ''}">${cons}</div>
     </summary>

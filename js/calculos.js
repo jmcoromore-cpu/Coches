@@ -49,6 +49,7 @@ export function enriquecer(rs) {
       media_ref: null,
       desvio: null,
       alerta: false,
+      sin_apuntar: false,
     };
     e.coste_km = e.km_recorridos > 0 ? total / e.km_recorridos : null;
     litrosAcum += litros;
@@ -63,8 +64,17 @@ export function enriquecer(rs) {
           e.media_ref = m;
           e.desvio = e.consumo / m - 1;
           e.alerta = e.desvio > 0.15;
+          // Consumo imposiblemente bajo: casi seguro que falta apuntar un repostaje en ese tramo.
+          // No se usa para el consumo medio (los km y el gasto sí cuentan).
+          if (e.consumo < m * 0.65) {
+            e.sin_apuntar = true;
+            e.consumo = null;
+            e.seg_km = null;
+            e.seg_litros = null;
+            e.alerta = false;
+          }
         }
-        consumos.push(e.consumo);
+        if (e.consumo != null) consumos.push(e.consumo);
       }
       ultLleno = e;
       litrosAcum = 0;
