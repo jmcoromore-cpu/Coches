@@ -216,3 +216,7 @@ dialog::backdrop { background: rgba(22, 24, 27, .45); }
   .campos { gap: 10px; }
   .foto { min-height: 130px; }
 }
+
+/* iPhone: que el campo de fecha no se salga de su columna */
+.campo { min-width: 0; }
+.campo input[type=date] { -webkit-appearance: none; appearance: none; min-width: 0; max-width: 100%; display: block; text-align: left; line-height: 48px; }
